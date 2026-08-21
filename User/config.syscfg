@@ -1,0 +1,155 @@
+/**
+ * These arguments were used when this file was generated. They will be automatically applied on subsequent loads
+ * via the GUI or CLI. Run CLI with '--help' for additional information on how to override these arguments.
+ * @cliArgs --device "MSPM0G351X" --part "Default" --package "LQFP-80(PN)" --product "mspm0_sdk@2.08.00.03"
+ * @v2CliArgs --device "MSPM0G3519" --package "LQFP-80(PN)" --product "mspm0_sdk@2.08.00.03"
+ * @versions {"tool":"1.25.0+4268"}
+ */
+
+/**
+ * Import the modules used in this configuration.
+ */
+const ADC12  = scripting.addModule("/ti/driverlib/ADC12", {}, false);
+const ADC121 = ADC12.addInstance();
+const ADC122 = ADC12.addInstance();
+const SYSCTL = scripting.addModule("/ti/driverlib/SYSCTL");
+const TIMER  = scripting.addModule("/ti/driverlib/TIMER", {}, false);
+const TIMER1 = TIMER.addInstance();
+const UART   = scripting.addModule("/ti/driverlib/UART", {}, false);
+const UART1  = UART.addInstance();
+
+/**
+ * Write custom configuration values to the imported modules.
+ */
+const divider2       = system.clockTree["HFCLK4MFPCLKDIV"];
+divider2.divideValue = 10;
+
+const divider9       = system.clockTree["UDIV"];
+divider9.divideValue = 2;
+
+const gate7  = system.clockTree["MFCLKGATE"];
+gate7.enable = true;
+
+const gate8  = system.clockTree["MFPCLKGATE"];
+gate8.enable = true;
+
+const multiplier2         = system.clockTree["PLL_QDIV"];
+multiplier2.multiplyValue = 4;
+
+const mux4       = system.clockTree["EXHFMUX"];
+mux4.inputSelect = "EXHFMUX_XTAL";
+
+const mux8       = system.clockTree["HSCLKMUX"];
+mux8.inputSelect = "HSCLKMUX_SYSPLL0";
+
+const mux10       = system.clockTree["MFPCLKMUX"];
+mux10.inputSelect = "MFPCLKMUX_HFCLK";
+
+const mux12       = system.clockTree["SYSPLLMUX"];
+mux12.inputSelect = "zSYSPLLMUX_HFCLK";
+
+const pinFunction4                        = system.clockTree["HFXT"];
+pinFunction4.inputFreq                    = 40;
+pinFunction4.enable                       = true;
+pinFunction4.HFXTStartup                  = 10;
+pinFunction4.peripheral.$assign           = "SYSCTL";
+pinFunction4.peripheral.hfxInPin.$assign  = "PA5";
+pinFunction4.peripheral.hfxOutPin.$assign = "PA6";
+
+const pinFunction6     = system.clockTree["LFXT"];
+pinFunction6.inputFreq = 32.768;
+
+SYSCTL.forceDefaultClkConfig = true;
+SYSCTL.clockTreeEn           = true;
+
+const Board                       = scripting.addModule("/ti/driverlib/Board", {}, false);
+Board.peripheral.$assign          = "DEBUGSS";
+Board.peripheral.swclkPin.$assign = "PA20";
+Board.peripheral.swdioPin.$assign = "PA19";
+
+/*
+ * Dual-ADC time-interleaved acquisition.
+ *
+ * Accuracy profile: TIMG0 and both ADCs use the same 40 MHz clock domain.
+ * A 12-clock timer period and its midpoint produce uniform 150 ns trigger
+ * spacing.  Each converter runs at 3.333 MSPS and the interleaved stream is
+ * 6.667 MSPS.  With 75 ns acquisition plus about 200 ns 12-bit conversion,
+ * this is the fastest integer timer period that retains conversion margin.
+ *
+ * A0_0 (PA27/C11) and A1_8 (PB21/C18) are dedicated analog header pins.  Put
+ * both on the same low-impedance signal node.  PA12 is deliberately avoided:
+ * this board routes that same MCU pad to both B03/TIM1 and B14/SW4, so carrier
+ * board loads on either header position can disturb an analog measurement.
+ */
+TIMER1.$name                       = "SIGNAL_TRIGGER_TIMER";
+TIMER1.timerClkSrc                 = "BUSCLK";
+TIMER1.timerClkDiv                 = 1;
+TIMER1.timerClkPrescale            = 1;
+TIMER1.timerMode                   = "PERIODIC_UP";
+TIMER1.timerPeriod                 = "300 ns";
+TIMER1.event1PublisherChannel      = 1;
+TIMER1.event1ControllerInterruptEn = ["CC0_UP_EVENT"];
+TIMER1.event2PublisherChannel      = 2;
+TIMER1.event2ControllerInterruptEn = ["CC1_UP_EVENT"];
+TIMER1.peripheral.$assign          = "TIMG0";
+
+ADC121.$name                          = "SIGNAL_ADC0";
+/* ULPCLK is MCLK/2 = 40 MHz and is synchronous with TIMG0. */
+ADC121.sampClkSrc                     = "DL_ADC12_CLOCK_ULPCLK";
+ADC121.sampClkDiv                     = "DL_ADC12_CLOCK_DIVIDE_1";
+ADC121.trigSrc                        = "DL_ADC12_TRIG_SRC_EVENT";
+ADC121.repeatMode                     = true;
+ADC121.subChanID                      = 1;
+ADC121.sampleTime0                    = "75 ns";
+ADC121.powerDownMode                  = "DL_ADC12_POWER_DOWN_MODE_MANUAL";
+ADC121.enableFIFO                     = true;
+ADC121.configureDMA                   = true;
+ADC121.sampCnt                        = 1;
+ADC121.enabledDMATriggers             = ["DL_ADC12_DMA_MEM1_RESULT_LOADED"];
+ADC121.enabledInterrupts              = [];
+ADC121.adcMem0chansel                 = "DL_ADC12_INPUT_CHAN_0";
+ADC121.adcMem0trig                    = "DL_ADC12_TRIGGER_MODE_TRIGGER_NEXT";
+ADC121.peripheral.$assign             = "ADC0";
+ADC121.peripheral.adcPin0.$assign     = "PA27";
+ADC121.DMA_CHANNEL.$name              = "SIGNAL_ADC0_DMA";
+ADC121.DMA_CHANNEL.addressMode        = "f2b";
+ADC121.DMA_CHANNEL.srcLength          = "WORD";
+ADC121.DMA_CHANNEL.dstLength          = "WORD";
+ADC121.DMA_CHANNEL.peripheral.$assign = "DMA_CH0";
+
+ADC122.$name                          = "SIGNAL_ADC1";
+ADC122.sampClkSrc                     = "DL_ADC12_CLOCK_ULPCLK";
+ADC122.sampClkDiv                     = "DL_ADC12_CLOCK_DIVIDE_1";
+ADC122.trigSrc                        = "DL_ADC12_TRIG_SRC_EVENT";
+ADC122.repeatMode                     = true;
+ADC122.subChanID                      = 2;
+ADC122.sampleTime0                    = "75 ns";
+ADC122.powerDownMode                  = "DL_ADC12_POWER_DOWN_MODE_MANUAL";
+ADC122.enableFIFO                     = true;
+ADC122.configureDMA                   = true;
+ADC122.sampCnt                        = 1;
+ADC122.enabledDMATriggers             = ["DL_ADC12_DMA_MEM1_RESULT_LOADED"];
+ADC122.enabledInterrupts              = [];
+ADC122.adcMem0chansel                 = "DL_ADC12_INPUT_CHAN_8";
+ADC122.adcMem0trig                    = "DL_ADC12_TRIGGER_MODE_TRIGGER_NEXT";
+ADC122.peripheral.$assign             = "ADC1";
+ADC122.peripheral.adcPin8.$assign     = "PB21";
+ADC122.DMA_CHANNEL.$name              = "SIGNAL_ADC1_DMA";
+ADC122.DMA_CHANNEL.addressMode        = "f2b";
+ADC122.DMA_CHANNEL.srcLength          = "WORD";
+ADC122.DMA_CHANNEL.dstLength          = "WORD";
+ADC122.DMA_CHANNEL.peripheral.$assign = "DMA_CH1";
+
+/* TJC8048X270 serial display. */
+UART1.$name                    = "TJC_UART";
+/* chuankou_MCU.HMI uses 115200 baud. */
+UART1.targetBaudRate           = 115200;
+UART1.enableFIFO               = true;
+UART1.rxFifoThreshold          = "DL_UART_RX_FIFO_LEVEL_ONE_ENTRY";
+UART1.txFifoThreshold          = "DL_UART_TX_FIFO_LEVEL_EMPTY";
+UART1.peripheral.$assign       = "UART4";
+UART1.peripheral.txPin.$assign = "PB10";
+UART1.peripheral.rxPin.$assign = "PB11";
+
+const ProjectConfig              = scripting.addModule("/ti/project_config/ProjectConfig", {}, false);
+ProjectConfig.migrationCondition = true;

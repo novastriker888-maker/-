@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-ChildItem \"HKLM:\\\\SOFTWARE\\\\WOW6432Node\\\\Keil\\\\Products\" -Recurse -ErrorAction SilentlyContinue | ForEach-Object { $_.GetValueNames\\(\\) | ForEach-Object { \"$\\($_.Name\\) = $\\($_.GetValue\\($_\\)\\)\" } })",
+      "PowerShell(Test-Path *)"
+    ]
+  }
+}

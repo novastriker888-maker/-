@@ -1,0 +1,58 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Keil Build",
+            "type": "process",
+            "command": "C:\\MDK543a\\core\\UV4\\UV4.exe",
+            "args": [
+                "-b",
+                "${workspaceFolder}\\Project\\empty.uvprojx"
+            ],
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "Keil Rebuild",
+            "type": "process",
+            "command": "C:\\MDK543a\\core\\UV4\\UV4.exe",
+            "args": [
+                "-r",
+                "${workspaceFolder}\\Project\\empty.uvprojx"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Keil Clean",
+            "type": "process",
+            "command": "C:\\MDK543a\\core\\UV4\\UV4.exe",
+            "args": [
+                "-c",
+                "${workspaceFolder}\\Project\\empty.uvprojx"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Keil Flash",
+            "type": "process",
+            "command": "C:\\MDK543a\\core\\UV4\\UV4.exe",
+            "args": [
+                "-f",
+                "${workspaceFolder}\\Project\\empty.uvprojx"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Keil Build + Flash",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "Keil Build",
+                "Keil Flash"
+            ],
+            "problemMatcher": []
+        }
+    ]
+}
