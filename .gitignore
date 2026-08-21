@@ -1,0 +1,14 @@
+# 编译输出
+Output/
+
+# Keil生成文件
+*.o
+*.d
+*.axf
+*.elf
+*.map
+*.htm
+*.lnp
+
+# VS Code
+.vscode/
